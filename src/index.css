@@ -12,7 +12,7 @@
 @layer base {
   body {
     @apply transition-colors duration-500 overflow-x-hidden;
-    cursor: none;
+    cursor: default;
   }
   
   .dark body {
@@ -76,31 +76,45 @@
 }
 
 .custom-cursor {
-  width: 20px;
-  height: 20px;
-  background: currentColor;
+  width: 10px;
+  height: 10px;
+  background: #a855f7;
   border-radius: 50%;
   position: fixed;
   pointer-events: none;
   z-index: 9999;
-  mix-blend-mode: difference;
-  transition: transform 0.1s ease-out;
+  box-shadow: 0 0 12px #a855f7, 0 0 20px #7c3aed;
+  transition: transform 0.1s ease-out, opacity 0.2s;
 }
 
 .custom-cursor-outline {
-  width: 40px;
-  height: 40px;
-  border: 1px solid currentColor;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid rgba(168, 85, 247, 0.4);
+  background: rgba(168, 85, 247, 0.05);
   border-radius: 50%;
   position: fixed;
   pointer-events: none;
   z-index: 9998;
-  transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+  transition: transform 0.18s ease-out, width 0.3s, height 0.3s, opacity 0.2s;
 }
 
-/* Hide scrollbar */
+/* Custom Sleek Scrollbar */
 ::-webkit-scrollbar {
-  width: 0px;
-  background: transparent;
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.5);
 }
 

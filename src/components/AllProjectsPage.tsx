@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
-import { PROJECTS } from '../constants';
+import { getProjects } from '../utils/adminData';
 
 const isVideo = (src: string) => /\.(mp4|webm|mov|ogg)$/i.test(src);
 
@@ -10,10 +10,11 @@ const CATEGORIES = ['All', 'Digital Product', 'Community Service', 'Research', '
 
 const AllProjectsPage = () => {
   const [activeCategory, setActiveCategory] = useState('All');
+  const projects = getProjects();
 
   const filtered = activeCategory === 'All'
-    ? PROJECTS
-    : PROJECTS.filter((p) => p.category === activeCategory);
+    ? projects
+    : projects.filter((p) => p.category === activeCategory);
 
   return (
     <div className="min-h-screen">

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Navbar from './components/Navbar';
 import CustomCursor from './components/CustomCursor';
@@ -16,9 +16,12 @@ import Logo from './components/Logo';
 import InteractiveBackground from './components/InteractiveBackground';
 import ProjectDetailPage from './components/ProjectDetailPage';
 import AllProjectsPage from './components/AllProjectsPage';
+import AdminLogin from './components/admin/AdminLogin';
+import AdminDashboard from './components/admin/AdminDashboard';
+import ProtectedRoute from './components/admin/ProtectedRoute';
 import { MoreVertical, X } from 'lucide-react';
 
-// ── Shell wraps every page with Navbar, Cursor, Background ──
+// ── Shell wraps every PUBLIC page with Navbar, Cursor, Background ──
 const Shell = ({ children }: { children: React.ReactNode }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -97,7 +100,7 @@ const HomePage = () => (
           </div>
         </motion.div>
 
-        {/* Profile Image */}
+        {/* Profile Image — eager load as LCP element */}
         <div className="w-full lg:w-[35%] relative flex justify-end items-start h-full lg:min-h-screen">
           <motion.div
             initial={{ opacity: 0, x: 50 }}
@@ -112,6 +115,9 @@ const HomePage = () => (
             <img
               src="/foto.png"
               alt="Joshua Theo Pasqualito"
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
               className="w-full max-w-lg lg:max-w-none h-auto lg:h-[100vh] object-cover object-top transition-transform duration-700 hover:scale-[1.02] shadow-2xl lg:shadow-[-20px_0_50px_rgba(0,0,0,0.5)]"
             />
           </motion.div>
@@ -141,23 +147,49 @@ const HomePage = () => (
   </main>
 );
 
-// ── Root App with router ──
-export default function App() {
-  // Always dark mode
+// ── Router-aware app ──
+function AppRoutes() {
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith('/admin');
+
+  // Always ensure dark mode for public pages
   React.useEffect(() => {
     document.documentElement.classList.add('dark');
     document.documentElement.classList.remove('light');
   }, []);
 
+  if (isAdmin) {
+    return (
+      <Routes>
+        <Route path="/admin" element={<AdminLogin />} />
+        <Route
+          path="/admin/dashboard/*"
+          element={
+            <ProtectedRoute>
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    );
+  }
+
+  return (
+    <Shell>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/projects" element={<AllProjectsPage />} />
+        <Route path="/project/:id" element={<ProjectDetailPage />} />
+      </Routes>
+    </Shell>
+  );
+}
+
+// ── Root App with router ──
+export default function App() {
   return (
     <BrowserRouter>
-      <Shell>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/projects" element={<AllProjectsPage />} />
-          <Route path="/project/:id" element={<ProjectDetailPage />} />
-        </Routes>
-      </Shell>
+      <AppRoutes />
     </BrowserRouter>
   );
 }

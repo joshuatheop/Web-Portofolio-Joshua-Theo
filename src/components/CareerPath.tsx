@@ -1,20 +1,24 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CAREERS, ORGANIZATIONS } from '../constants';
+import { getCareers, getOrganizations } from '../utils/adminData';
 import { Calendar, Briefcase, Award, Building } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
+import LazyImage from './LazyImage';
 
 type Tab = 'career' | 'organization';
 
 const CareerPath = () => {
   const [activeTab, setActiveTab] = useState<Tab>('career');
 
+  const careers = getCareers();
+  const orgs = getOrganizations();
+
   const tabs = [
-    { id: 'career', label: 'Career', icon: Briefcase, data: CAREERS },
-    { id: 'organization', label: 'Organization', icon: Building, data: ORGANIZATIONS },
+    { id: 'career', label: 'Career', icon: Briefcase, data: careers },
+    { id: 'organization', label: 'Organization', icon: Building, data: orgs },
   ] as const;
 
-  const currentData = tabs.find(tab => tab.id === activeTab)?.data || CAREERS;
+  const currentData = tabs.find(tab => tab.id === activeTab)?.data || careers;
 
   return (
     <section id="career" className="py-20 relative px-6 md:px-12">
@@ -124,11 +128,10 @@ const CareerPath = () => {
                           <div className="relative group">
                             <div className="absolute -inset-4 bg-nebula-purple/20 blur-3xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                             <div className="relative glass p-3 rounded-[40px] rotate-3 group-hover:rotate-0 transition-transform duration-500 overflow-hidden">
-                              <img
+                              <LazyImage
                                 src={exp.image}
                                 alt={exp.title}
                                 className="w-full aspect-[4/3] object-cover rounded-[32px] transition-transform duration-700 group-hover:scale-105"
-                                referrerPolicy="no-referrer"
                               />
                               <div className="absolute bottom-6 right-6 glass p-4 rounded-2xl flex items-center gap-3 transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
                                 <Award className="text-nebula-purple" size={20} />

@@ -1,25 +1,27 @@
 import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PROJECTS } from '../constants';
+import { getProjects } from '../utils/adminData';
 import { ArrowRight, ArrowLeft, Github, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal } from './ScrollReveal';
+import LazyVideo from './LazyVideo';
 
 const isVideo = (src: string) => /\.(mp4|webm|mov|ogg)$/i.test(src);
 
 const ProjectJourney = () => {
   const navigate = useNavigate();
+  const projects = getProjects();
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1); // 1 = next, -1 = prev
 
-  const project = PROJECTS[activeIndex];
+  const project = projects[activeIndex] || projects[0];
 
   const handleNext = useCallback(() => {
-    if (activeIndex < PROJECTS.length - 1) {
+    if (activeIndex < projects.length - 1) {
       setDirection(1);
       setActiveIndex((i) => i + 1);
     }
-  }, [activeIndex]);
+  }, [activeIndex, projects.length]);
 
   const handlePrev = useCallback(() => {
     if (activeIndex > 0) {
@@ -106,13 +108,13 @@ const ProjectJourney = () => {
             <div className="relative group cursor-pointer" onClick={() => navigate(`/project/${project.id}`)}>
               {/* Index watermark */}
               <p className="absolute -top-6 left-0 text-[10px] font-bold uppercase tracking-[0.3em] opacity-20 z-10">
-                {String(activeIndex + 1).padStart(2, '0')} / {String(PROJECTS.length).padStart(2, '0')}
+                {String(activeIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
               </p>
 
               {/* Image/Video container */}
               <div className="relative overflow-hidden rounded-2xl aspect-[4/3] shadow-2xl">
                 {isVideo(project.image) ? (
-                  <video
+                  <LazyVideo
                     src={project.image}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     muted
@@ -194,7 +196,7 @@ const ProjectJourney = () => {
                   {String(activeIndex + 1).padStart(2, '0')}
                 </p>
                 <p className="text-xs font-bold uppercase tracking-widest opacity-30 -mt-2">
-                  /{String(PROJECTS.length).padStart(2, '0')}
+                  /{String(projects.length).padStart(2, '0')}
                 </p>
                 <p className="text-sm font-bold mt-4 opacity-60 leading-relaxed text-right max-w-[180px] ml-auto">
                   {project.description}
@@ -215,7 +217,7 @@ const ProjectJourney = () => {
         <div className="mt-8 flex items-center justify-between">
           {/* Pagination dots */}
           <div className="flex items-center gap-2">
-            {PROJECTS.map((_, i) => (
+            {projects.map((_, i) => (
               <button
                 key={i}
                 onClick={() => { setDirection(i > activeIndex ? 1 : -1); setActiveIndex(i); }}
@@ -245,7 +247,7 @@ const ProjectJourney = () => {
             </button>
             <button
               onClick={handleNext}
-              disabled={activeIndex === PROJECTS.length - 1}
+              disabled={activeIndex === projects.length - 1}
               className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center bg-white/5 hover:bg-white/15 disabled:opacity-20 disabled:cursor-not-allowed transition-all"
             >
               <ArrowRight size={18} />
