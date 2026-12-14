@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { getPreloadedMediaUrl } from '../utils/mediaPreloader';
 
 interface LazyVideoProps extends React.VideoHTMLAttributes<HTMLVideoElement> {
   src: string;
@@ -21,9 +22,15 @@ const LazyVideo: React.FC<LazyVideoProps> = ({
   ...props
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [inView, setInView] = useState(false);
+  const resolvedSrc = getPreloadedMediaUrl(src);
+  const isPreloaded = resolvedSrc !== src;
+  const [inView, setInView] = useState(isPreloaded);
 
   useEffect(() => {
+    if (isPreloaded) {
+      setInView(true);
+      return;
+    }
     const el = videoRef.current;
     if (!el) return;
 
@@ -39,22 +46,21 @@ const LazyVideo: React.FC<LazyVideoProps> = ({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [isPreloaded]);
 
-  // Once in view, load the video
+  // Once in view (or preloaded), play the video immediately
   useEffect(() => {
     const el = videoRef.current;
     if (!el || !inView) return;
-    el.load();
     if (autoPlay) {
       el.play().catch(() => {/* autoplay blocked — silently ignore */});
     }
-  }, [inView, autoPlay]);
+  }, [inView, autoPlay, resolvedSrc]);
 
   return (
     <video
       ref={videoRef}
-      src={inView ? src : undefined}
+      src={inView ? resolvedSrc : undefined}
       preload={inView ? 'auto' : 'none'}
       className={className}
       muted={muted}

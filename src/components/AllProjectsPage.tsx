@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { useProjects } from '../hooks/usePortfolioData';
+import { getPreloadedMediaUrl } from '../utils/mediaPreloader';
 
 const isVideo = (src: string) => /\.(mp4|webm|mov|ogg)$/i.test(src);
 
@@ -81,7 +82,7 @@ const AllProjectsPage = () => {
                 >
                   {isVideo(project.thumbnail ?? project.image) ? (
                     <video
-                      src={project.thumbnail ?? project.image}
+                      src={getPreloadedMediaUrl(project.thumbnail ?? project.image)}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       muted
                       loop

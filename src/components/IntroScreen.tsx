@@ -1,52 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, animate, useMotionValue, useTransform } from 'framer-motion';
-import {
-  fetchAchievements,
-  fetchCareers,
-  fetchOrganizations,
-  fetchProjects,
-} from '../utils/adminData';
+import { preloadAllAssets } from '../utils/mediaPreloader';
 
 const LOGO_SRC = '/logo-dark.png';
-const HERO_SRC = '/foto.webp';
 
-const MIN_DURATION_MS = 2400; // the intro is always visible at least this long
-const MAX_DURATION_MS = 8000; // never block the site longer than this
-const HOLD_AFTER_FULL_MS = 350;
+const MIN_DURATION_MS = 1200; // minimum smooth reveal even on instant cache hit
+const MAX_DURATION_MS = 45000; // generous safety cap if a network request hangs
+const HOLD_AFTER_FULL_MS = 300;
 const FLIGHT_EASE: [number, number, number, number] = [0.76, 0, 0.24, 1];
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-const settle = (p: Promise<unknown>) => p.then(() => undefined).catch(() => undefined);
-
-/** Resolves once the things the first screen needs are actually ready. */
-const waitForContent = (): Promise<void> => {
-  const fonts = settle(
-    Promise.all([
-      document.fonts.load('400 64px "Anton"'),
-      document.fonts.load('400 16px "Inter"'),
-      document.fonts.load('600 16px "Inter"'),
-    ]),
-  );
-
-  const heroImage = new Promise<void>((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve();
-    img.onerror = () => resolve();
-    img.src = HERO_SRC;
-  });
-
-  const pageLoad = new Promise<void>((resolve) => {
-    if (document.readyState === 'complete') resolve();
-    else window.addEventListener('load', () => resolve(), { once: true });
-  });
-
-  // Warms the in-memory cache so sections render with real data right after the intro.
-  const data = settle(
-    Promise.all([fetchProjects(), fetchCareers(), fetchOrganizations(), fetchAchievements()]),
-  );
-
-  return Promise.all([fonts, heroImage, pageLoad, data]).then(() => undefined);
-};
 
 interface IntroScreenProps {
   onDone: () => void;
@@ -72,29 +35,38 @@ const IntroScreen = ({ onDone }: IntroScreenProps) => {
   useEffect(() => {
     let cancelled = false;
     let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+    let activeAnim: ReturnType<typeof animate> | undefined;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const minDuration = reduceMotion ? 500 : MIN_DURATION_MS;
+    const minDuration = reduceMotion ? 400 : MIN_DURATION_MS;
 
     window.scrollTo(0, 0);
     document.documentElement.style.overflow = 'hidden';
 
-    // Creeps toward 88% on its own; only real readiness is allowed to finish the job.
     progress.set(0);
-    const crawl = animate(progress, 88, {
-      duration: minDuration / 1000 + 0.8,
-      ease: [0.22, 0.6, 0.36, 1],
-    });
+
+    const handleProgress = (pct: number) => {
+      if (cancelled) return;
+      // Smoothly chase the real download percentage (capped at 99 until everything settles)
+      const target = Math.min(99, pct);
+      if (target > progress.get()) {
+        activeAnim?.stop();
+        activeAnim = animate(progress, target, {
+          duration: 0.35,
+          ease: 'easeOut',
+        });
+      }
+    };
 
     const run = async () => {
       await Promise.all([
-        Promise.race([waitForContent(), wait(MAX_DURATION_MS)]),
+        Promise.race([preloadAllAssets(handleProgress), wait(MAX_DURATION_MS)]),
         wait(minDuration),
       ]);
       if (cancelled) return;
 
-      crawl.stop();
-      await animate(progress, 100, { duration: 0.55, ease: [0.65, 0, 0.35, 1] });
+      activeAnim?.stop();
+      await animate(progress, 100, { duration: 0.4, ease: [0.65, 0, 0.35, 1] });
       if (cancelled) return;
       await wait(HOLD_AFTER_FULL_MS);
       if (cancelled) return;
@@ -120,7 +92,7 @@ const IntroScreen = ({ onDone }: IntroScreenProps) => {
 
     return () => {
       cancelled = true;
-      crawl.stop();
+      activeAnim?.stop();
       if (fallbackTimer) clearTimeout(fallbackTimer);
       document.documentElement.style.overflow = '';
     };

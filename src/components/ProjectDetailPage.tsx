@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ChevronLeft, ChevronRight, Github, ExternalLink, Play, X, Newspaper } from 'lucide-react';
 import { useProjects } from '../hooks/usePortfolioData';
+import { getPreloadedMediaUrl } from '../utils/mediaPreloader';
 import { Project } from '../types';
 
 const isVideo = (src: string) => /\.(mp4|webm|mov|ogg)$/i.test(src);
@@ -134,7 +135,7 @@ const ProjectDetailPage = () => {
                 {mainMedia.type === 'video' ? (
                   <>
                     <video
-                      src={mainMedia.src}
+                      src={getPreloadedMediaUrl(mainMedia.src)}
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       muted
                       loop
@@ -169,7 +170,7 @@ const ProjectDetailPage = () => {
                   {media.type === 'video' ? (
                     <>
                       <video
-                        src={media.src}
+                        src={getPreloadedMediaUrl(media.src)}
                         className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         muted
                         loop
@@ -239,7 +240,7 @@ const ProjectDetailPage = () => {
             >
               {collage[lightboxIndex].type === 'video' ? (
                 <video
-                  src={collage[lightboxIndex].src}
+                  src={getPreloadedMediaUrl(collage[lightboxIndex].src)}
                   className="w-full h-full object-contain rounded-2xl"
                   controls
                   autoPlay
@@ -409,7 +410,7 @@ const OtherProjectCard = ({ project }: { project: Project }) => (
   >
     {isVideo(project.thumbnail ?? project.image) ? (
       <video
-        src={project.thumbnail ?? project.image}
+        src={getPreloadedMediaUrl(project.thumbnail ?? project.image)}
         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         muted
         loop

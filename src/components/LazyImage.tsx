@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { isImagePreloaded } from '../utils/mediaPreloader';
 
 interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
@@ -13,16 +14,16 @@ interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
  *  - Graceful error state
  */
 const LazyImage: React.FC<LazyImageProps> = ({ src, alt, className = '', ...props }) => {
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(() => isImagePreloaded(src));
   const [error, setError] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
-  // If image is already cached, mark as loaded immediately
+  // If image is already cached or preloaded, mark as loaded immediately
   useEffect(() => {
-    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+    if (isImagePreloaded(src) || (imgRef.current?.complete && imgRef.current.naturalWidth > 0)) {
       setLoaded(true);
     }
-  }, []);
+  }, [src]);
 
   if (error) {
     return (
