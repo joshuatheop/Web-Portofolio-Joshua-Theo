@@ -4,67 +4,67 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     title: "Awardee PANDI Scholarship 2024",
     issuer: "PANDI (Pengelola Nama Domain Internet Indonesia)",
-    image: "/pandi-award.jpg"
+    image: "/pandi-award.webp"
   },
   {
     title: "The Best bluAmbassador Telkom University",
     issuer: "blu by BCA Digital",
-    image: "/bestblu.jpg"
+    image: "/bestblu.webp"
   },
   {
     title: "The Best Digital Business Intern",
     issuer: "Motion Laboratory Telkom University",
-    image: "/motion.jpg"
+    image: "/motion.webp"
   },
   {
     title: "Project Funding Innovillage 2025",
     issuer: "Telkom Indonesia",
-    image: "/innovillagefund.png"
+    image: "/innovillagefund.webp"
   },
   {
     title: "1st Place Winner - National BPC Tirtayasa Entrepreneur Festival 2024",
     issuer: "UKM Kewirausahaan Untirta",
-    image: "/kewirausahaanuntirta.jpeg"
+    image: "/kewirausahaanuntirta.webp"
   },
   {
     title: "1st Place Winner - Business Plan Motionhack 2025",
     issuer: "Motion Laboratory Telkom University",
-    image: "/motionhack.png"
+    image: "/motionhack.webp"
   },
   {
     title: "2nd Place Winner - International ASEAN BPC 3.0",
     issuer: "BO KST FT UNSRI",
-    image: "/abc3.0.png"
+    image: "/abc3.0.webp"
   },
   {
     title: "2nd Place Winner - National ICT Business Development ITASE 6.0 2025",
     issuer: "HMSI Sistem informasi Telkom University Purwokerto",
-    image: "/itase.png"
+    image: "/itase.webp"
   },
   {
     title: "3rd Place Winner - National BPC Entrepreneur Day 2025",
     issuer: "UKM Kewirausahaan Politeknik Negeri Bandung",
-    image: "/entrepreneurday.png"
+    image: "/entrepreneurday.webp"
   },
   {
     title: "3rd Place Winner - National Business Plan WGEC Competition 2025",
     issuer: "BEM FEB Universitas Wiraraja",
-    image: "/wiraraja.png"
+    image: "/wiraraja.webp"
   },
   {
     title: "Digital Business Mentor",
     issuer: "Motion Laboratory Telkom University",
-    image: "/digbismentor.jpg"
+    image: "/digbismentor.webp"
   },
   {
     title: "Speaker of Bootcamp Hackathon 2025",
     issuer: "SIECA FRI Telkom University",
-    image: "/sieca.jpg"
+    image: "/sieca.webp"
   },
   {
     title: "BPC Mentor",
     issuer: "OPSIM Laboratory Telkom University",
-    image: "/opsimlab.jpeg"
+    image: "/opsimlab.webp"
   },
 ];
 
@@ -102,8 +102,8 @@ export const PROJECTS: Project[] = [
     ],
     collage: [
       { type: 'video', src: '/BIMO/video.mp4', alt: 'BIMO video' },
-      { type: 'image', src: '/BIMO/foto1.jpg', alt: 'BIMO foto1' },
-      { type: 'image', src: '/BIMO/foto2.png', alt: 'BIMO foto2' },
+      { type: 'image', src: '/BIMO/foto1.webp', alt: 'BIMO foto1' },
+      { type: 'image', src: '/BIMO/foto2.webp', alt: 'BIMO foto2' },
     ]
   },
   {
@@ -139,8 +139,8 @@ export const PROJECTS: Project[] = [
     ],
     collage: [
       { type: 'video', src: '/Aerobilliard/video.mp4', alt: 'AeroBilliard video' },
-      { type: 'image', src: '/Aerobilliard/image1.png', alt: 'AeroBilliard homepage' },
-      { type: 'image', src: '/Aerobilliard/image2.png', alt: 'AeroBilliard store' },
+      { type: 'image', src: '/Aerobilliard/image1.webp', alt: 'AeroBilliard homepage' },
+      { type: 'image', src: '/Aerobilliard/image2.webp', alt: 'AeroBilliard store' },
     ],
   },
   {
@@ -152,8 +152,8 @@ export const PROJECTS: Project[] = [
     color: "#714B67",
     location: { name: "Telkom University", lat: -6.9740, lng: 107.6303 },
     skills: ["ERP", "Strategic Partnership", "Project Management", "Event Organizing", "Leadership"],
-    image: "/TrainingOdoo/thumbnail.JPG",
-    thumbnail: "/TrainingOdoo/thumbnail.JPG",
+    image: "/TrainingOdoo/thumbnail.webp",
+    thumbnail: "/TrainingOdoo/thumbnail.webp",
     articleUrl: "https://telkomuniversity.ac.id/erp-laboratory-telkom-university-dan-pt-odoo-software-indonesia-gelar-pelatihan-praktis-sistem-erp/",
     category: "Event",
     associatedWith: "Odoo Indonesia",
@@ -175,9 +175,9 @@ export const PROJECTS: Project[] = [
       "Project Planning"
     ],
     collage: [
-      { type: 'image', src: '/TrainingOdoo/thumbnail.JPG', alt: 'Training Odoo documentation' },
-      { type: 'image', src: '/TrainingOdoo/image4.JPG', alt: 'Training Odoo documentation' },
-      { type: 'image', src: '/TrainingOdoo/image2.JPG', alt: 'Training Odoo documentation' },
+      { type: 'image', src: '/TrainingOdoo/thumbnail.webp', alt: 'Training Odoo documentation' },
+      { type: 'image', src: '/TrainingOdoo/image4.webp', alt: 'Training Odoo documentation' },
+      { type: 'image', src: '/TrainingOdoo/image2.webp', alt: 'Training Odoo documentation' },
     ]
   },
   {
@@ -189,8 +189,8 @@ export const PROJECTS: Project[] = [
     color: "#008080",
     location: { name: "Telkom University", lat: -6.9740, lng: 107.6303 },
     skills: ["Business Development", "Market Analysis", "UI/UX", "Leadership"],
-    image: "/Gardenese/thumbnail.png",
-    thumbnail: "/Gardenese/thumbnail.png",
+    image: "/Gardenese/thumbnail.webp",
+    thumbnail: "/Gardenese/thumbnail.webp",
     category: "Digital Product",
     device: "Mobile",
     associatedWith: "Telkom University",
@@ -213,8 +213,8 @@ export const PROJECTS: Project[] = [
       "Stakeholder Analysis",
     ],
     collage: [
-      { type: 'image', src: '/Gardenese/thumbnail.png', alt: 'Gardenese thumbnail' },
-      { type: 'image', src: '/Gardenese/image1.png', alt: 'Gardenese motto' },
+      { type: 'image', src: '/Gardenese/thumbnail.webp', alt: 'Gardenese thumbnail' },
+      { type: 'image', src: '/Gardenese/image1.webp', alt: 'Gardenese motto' },
       { type: 'video', src: '/Gardenese/video1.mp4', alt: 'Gardenese MVP' },
     ]
   }
@@ -226,7 +226,7 @@ export const CAREERS: Experience[] = [
     company: "blu by BCA Digital",
     period: "August 2024 - August 2025",
     description: "• Promoted blu by BCA Digital to potential customers through various online and offline channels\n• Achieved Top 1 Influence for making a significant impact through promotional activities and Top 2 Education for contributing to user education on blu's features",
-    image: "/blutelkom.jpeg",
+    image: "/blutelkom.webp",
     skills: ["Public Speaking", "Digital Marketing", "Influence"]
   },
   {
@@ -253,7 +253,7 @@ export const ORGANIZATIONS: Experience[] = [
     company: "ERP Laboratory Telkom University",
     period: "January 2026 - Present",
     description: "• Manage and coordinate collaborations between internal and external projects within the Information Systems program in the ERP Laboratory scope.\n• Lead a team of 10 project division members in executing work programs and project initiatives related to ERP development.\n• Served as chief organizer for a collaboration event with Odoo, facilitating hands- on ERP training sessions and strengthening the lab's industry partnership.",
-    image: "projecterp.jpeg",
+    image: "/projecterp.webp",
     skills: ["Leadership", "ERP", "Project Management"]
   },
   {
@@ -261,7 +261,7 @@ export const ORGANIZATIONS: Experience[] = [
     company: "Motion Laboratory Telkom University",
     period: "August 2025 - Present",
     description: "• Successfully managed and delivered more than 2 digital business projects, achieving over 90% of KPI targets related to timeline, quality, and innovation outcomes.\n• Served as a Digital Business Mentor, guiding new interns in business model development and financial project management.",
-    image: "pmmotion.jpeg",
+    image: "/pmmotion.webp",
     skills: ["Leadership", "Project Management", "Project Development"]
   },
   {
@@ -269,7 +269,7 @@ export const ORGANIZATIONS: Experience[] = [
     company: "SEARCH Telkom University",
     period: "May 2025 - January 2026",
     description: "• Contributed to increasing event visibility and engagement through strategic media relations and public communication. \n• Initiated and executed 2 'Search Talk' sessions, moderating discussions with high-achieving university students to share insights and experiences.\n• Represented the organization as a main speaker in the 'Search x AdbisJuara' podcast, delivering organizational insights and engaging with a broader audience",
-    image: "mpr.JPG",
+    image: "/mpr.webp",
     skills: ["Marketing Strategy", "Public Speaking", "Partnership"]
   },
   {
@@ -277,7 +277,7 @@ export const ORGANIZATIONS: Experience[] = [
     company: "Mudik Roadshow KOMPILASI 2025",
     period: "March 2024 - February 2025",
     description: "• Assisted the chair in leading over 40 members to promote Telkom University in high schools across Pati.\n• Coordinated promotional activities and events to enhance the university's visibility and appeal to potential students.",
-    image: "kompilasi.jpg",
+    image: "/kompilasi.webp",
     skills: ["Event Organizer", "Leadership", "Marketing Strategy"]
   },
   {
@@ -285,7 +285,7 @@ export const ORGANIZATIONS: Experience[] = [
     company: "OSBIT SMA Negeri 1 Pati",
     period: "June 2021 - June 2022",
     description: "• Led and coordinated a team of over 50 organization members, ensuring smooth operations and effective teamwork. \n• Taught coding and design skills to members, enhancing their technical abilities and knowledge. \n• Contributed to the school's technological advancement by organizing multiple tech-focused events and initiatives.",
-    image: "osbit.jpg",
+    image: "/osbit.webp",
     skills: ["Leadership", "Team Management", "IT"]
   },
 ];

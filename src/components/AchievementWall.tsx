@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getAchievements } from '../utils/adminData';
+import { useAchievements } from '../hooks/usePortfolioData';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import LazyImage from './LazyImage';
 
 const AchievementWall = () => {
   const [showAll, setShowAll] = useState(false);
-  const achievements = getAchievements();
+  const achievements = useAchievements();
   const displayedAchievements = showAll ? achievements : achievements.slice(0, 6);
 
   return (

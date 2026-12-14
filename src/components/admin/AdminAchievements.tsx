@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  getAchievements,
-  saveAchievements,
-  compressImage,
+  fetchAchievements,
+  upsertAchievement,
+  deleteAchievement,
+  uploadMedia,
 } from '../../utils/adminData';
 import { Achievement } from '../../types';
 import { Plus, Pencil, Trash2, X, Upload, Check } from 'lucide-react';
@@ -75,10 +76,10 @@ const AchievementForm: React.FC<{
     if (!file) return;
     setUploading(true);
     try {
-      const b64 = await compressImage(file, 900, 0.82);
-      set('image', b64);
-    } catch {
-      alert('Gagal memproses gambar.');
+      const url = await uploadMedia(file, 'achievements');
+      set('image', url);
+    } catch (err) {
+      alert(err instanceof Error ? `Gagal upload gambar: ${err.message}` : 'Gagal upload gambar.');
     } finally {
       setUploading(false);
     }
@@ -209,31 +210,42 @@ const AchievementForm: React.FC<{
 
 // ── Main Component ───────────────────────────────────────
 const AdminAchievements: React.FC = () => {
-  const [items, setItems] = useState<Achievement[]>(getAchievements);
+  const [items, setItems] = useState<Achievement[]>([]);
+  const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editIndex, setEditIndex] = useState<number | null>(null);
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
 
-  const commit = (next: Achievement[]) => {
-    setItems(next);
-    saveAchievements(next);
-  };
+  useEffect(() => {
+    fetchAchievements().then((data) => {
+      setItems(data);
+      setLoading(false);
+    });
+  }, []);
 
-  const handleSave = (a: Achievement) => {
-    if (editIndex !== null) {
-      const next = items.map((item, i) => (i === editIndex ? a : item));
-      commit(next);
-    } else {
-      commit([...items, a]);
+  const handleSave = async (a: Achievement) => {
+    try {
+      const sortOrder = editIndex !== null ? editIndex : items.length;
+      const updated = await upsertAchievement(a, sortOrder);
+      setItems(updated);
+      setShowForm(false);
+      setEditIndex(null);
+    } catch (err) {
+      alert(err instanceof Error ? `Gagal menyimpan: ${err.message}` : 'Gagal menyimpan.');
     }
-    setShowForm(false);
-    setEditIndex(null);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (deleteIndex === null) return;
-    commit(items.filter((_, i) => i !== deleteIndex));
-    setDeleteIndex(null);
+    const target = items[deleteIndex];
+    if (!target?.id) return;
+    try {
+      const updated = await deleteAchievement(target.id);
+      setItems(updated);
+      setDeleteIndex(null);
+    } catch (err) {
+      alert(err instanceof Error ? `Gagal menghapus: ${err.message}` : 'Gagal menghapus.');
+    }
   };
 
   return (
@@ -242,7 +254,7 @@ const AdminAchievements: React.FC = () => {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h2 className="text-2xl font-bold text-white">Achievement & Honor Wall</h2>
-          <p className="text-sm text-white/40 mt-1">{items.length} item terdaftar</p>
+          <p className="text-sm text-white/40 mt-1">{loading ? 'Memuat data...' : `${items.length} item terdaftar`}</p>
         </div>
         <button
           onClick={() => { setEditIndex(null); setShowForm(true); }}

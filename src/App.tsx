@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Navbar from './components/Navbar';
@@ -8,50 +8,63 @@ import MyServices from './components/MyServices';
 import TechStack from './components/TechStack';
 import AchievementWall from './components/AchievementWall';
 import ProjectJourney from './components/ProjectJourney';
-import CareerPath from './components/CareerPath';
+// import CareerPath from './components/CareerPath';
 import Testimonials from './components/Testimonials';
 import Contact from './components/Contact';
 import CVDownloadButton from './components/CVDownload';
 import Logo from './components/Logo';
 import InteractiveBackground from './components/InteractiveBackground';
-import ProjectDetailPage from './components/ProjectDetailPage';
-import AllProjectsPage from './components/AllProjectsPage';
-import AdminLogin from './components/admin/AdminLogin';
-import AdminDashboard from './components/admin/AdminDashboard';
-import ProtectedRoute from './components/admin/ProtectedRoute';
-import { MoreVertical, X } from 'lucide-react';
+import IntroScreen from './components/IntroScreen';
+import { IntroContext, useIntroDone } from './context/IntroContext';
+import { MoreVertical, X, ArrowUpRight } from 'lucide-react';
+
+// Lazy-loaded routes for code splitting (reduces initial bundle size)
+const ProjectDetailPage = lazy(() => import('./components/ProjectDetailPage'));
+const AllProjectsPage = lazy(() => import('./components/AllProjectsPage'));
+const AdminLogin = lazy(() => import('./components/admin/AdminLogin'));
+const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard'));
+const ProtectedRoute = lazy(() => import('./components/admin/ProtectedRoute'));
+
+const RouteLoader = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <div className="w-8 h-8 rounded-full border-2 border-nebula-purple border-t-transparent animate-spin" />
+  </div>
+);
 
 // ── Shell wraps every PUBLIC page with Navbar, Cursor, Background ──
 const Shell = ({ children }: { children: React.ReactNode }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const introDone = useIntroDone();
 
   return (
-    <div className="min-h-screen relative overflow-x-hidden selection:bg-nebula-purple selection:text-white">
+    <div className="site-shell min-h-screen relative overflow-x-hidden selection:bg-nebula-purple selection:text-white">
       <CustomCursor />
-      <CVDownloadButton />
 
       {/* Background Layer */}
       <div className="nebula-bg">
         <InteractiveBackground isDark={true} />
       </div>
 
-      <header className="fixed top-0 left-0 right-0 z-50 px-6 md:px-12 py-6 flex justify-between items-center">
-        <div className="flex items-center gap-4">
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden glass p-3 rounded-2xl interactive z-[60]"
-          >
-            {isMenuOpen ? <X size={24} /> : <MoreVertical size={24} />}
-          </button>
-          <Logo isDark={true} />
-        </div>
+      {/* Brand layer: logo (+ mobile menu button) */}
+      <div className="fixed top-0 left-0 z-50 h-24 px-6 md:px-12 flex items-center gap-4">
+        <button
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          className="md:hidden glass p-3 rounded-2xl interactive z-[60]"
+        >
+          {isMenuOpen ? <X size={24} /> : <MoreVertical size={24} />}
+        </button>
+        <Logo isDark={true} hidden={!introDone} />
+      </div>
 
-        {/* Desktop Navbar */}
-        <div className="hidden md:block fixed top-6 left-1/2 -translate-x-1/2 z-50">
+      {/* Nav layer: no background. mix-blend-difference keeps the labels legible over any section. */}
+      <header className="fixed top-0 inset-x-0 z-[49] h-24 px-6 md:px-12 grid grid-cols-[1fr_auto_1fr] items-center pointer-events-none mix-blend-difference text-white">
+        <div />
+        <div className="hidden md:block pointer-events-auto">
           <Navbar isOpen={false} setIsOpen={setIsMenuOpen} />
         </div>
-        <div className="w-12 hidden md:block" />
+        <div className="col-start-3 justify-self-end pointer-events-auto">
+          <CVDownloadButton />
+        </div>
       </header>
 
       {/* Mobile Navbar overlay */}
@@ -69,33 +82,40 @@ const Shell = ({ children }: { children: React.ReactNode }) => {
 };
 
 // ── Home page ──
-const HomePage = () => (
+const HomePage = () => {
+  const introDone = useIntroDone();
+
+  return (
   <main className="px-4 md:px-12">
     {/* Hero Section */}
     <section id="identity" className="relative lg:min-h-screen flex flex-col lg:flex-row items-stretch pt-24 lg:pt-0 overflow-hidden">
       <div className="w-full max-w-[85rem] mx-auto flex flex-col lg:flex-row items-center justify-between">
         <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-          className="w-full lg:w-[55%] space-y-8 px-6 md:px-12 lg:pl-16 xl:pl-24 z-10 py-12 lg:py-32"
+          initial={{ opacity: 0, x: -40 }}
+          animate={introDone ? { opacity: 1, x: 0 } : { opacity: 0, x: -40 }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full lg:w-[55%] space-y-6 md:space-y-8 px-6 md:px-12 lg:pl-16 xl:pl-24 z-10 py-12 lg:py-32"
         >
-          <div className="inline-block px-4 py-2 glass rounded-full text-sm font-bold text-nebula-purple uppercase tracking-widest">
-            Future IT Project Manager
+          <div className="space-y-2 md:space-y-3">
+            <p className="text-xl md:text-2xl font-medium tracking-tight text-white/70">Hi, I'm</p>
+            <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-[6.25rem] xl:text-[7.25rem] leading-[0.98]">
+              Joshua Theo<br />Pasqualito
+            </h1>
           </div>
-          <h1 className="text-6xl md:text-7xl xl:text-8xl font-extrabold leading-[0.9] tracking-tighter">
-            Joshua Theo Pasqualito<br />
-          </h1>
-          <p className="text-lg md:text-xl opacity-60 max-w-lg leading-relaxed font-medium">
-            Information Systems student at Telkom University (GPA 3.91).
-            A meticulous individual with excellent time management skills and a passion for impactful solutions.
-          </p>
-          <div className="flex flex-wrap gap-4 md:gap-6 mt-4">
-            <a href="#contact" className="px-8 md:px-10 py-4 md:py-5 bg-nebula-purple text-white font-bold rounded-full hover:scale-105 transition-all interactive shadow-lg shadow-nebula-purple/20">
-              Get In Touch
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4 pt-2">
+            <a
+              href="#contact"
+              className="group inline-flex items-center gap-2 px-7 py-3.5 bg-nebula-purple text-white text-xs md:text-sm font-semibold uppercase tracking-[0.14em] rounded-full hover:bg-white hover:text-black transition-colors duration-300 interactive"
+            >
+              Get in touch
+              <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
-            <a href="#projects" className="px-8 md:px-10 py-4 md:py-5 glass rounded-full font-bold hover:bg-white/10 transition-all interactive">
-              View Projects
+            <a
+              href="#projects"
+              className="group inline-flex items-center gap-2 text-xs md:text-sm font-semibold uppercase tracking-[0.14em] text-white/80 hover:text-white transition-colors interactive"
+            >
+              View projects
+              <span className="h-2 w-2 rounded-full bg-nebula-purple transition-transform duration-300 group-hover:scale-150" />
             </a>
           </div>
         </motion.div>
@@ -104,7 +124,7 @@ const HomePage = () => (
         <div className="w-full lg:w-[35%] relative flex justify-end items-start h-full lg:min-h-screen">
           <motion.div
             initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
+            animate={introDone ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
             transition={{ duration: 1, delay: 0.2, type: 'spring', bounce: 0.4 }}
             className="relative z-10 w-full h-full flex justify-end overflow-hidden"
             style={{
@@ -113,7 +133,7 @@ const HomePage = () => (
             }}
           >
             <img
-              src="/foto.png"
+              src="/foto.webp"
               alt="Joshua Theo Pasqualito"
               loading="eager"
               fetchPriority="high"
@@ -129,7 +149,7 @@ const HomePage = () => (
     <MyServices />
     <TechStack />
     <ProjectJourney />
-    <CareerPath />
+    {/* <CareerPath /> */}
 
     {/* Achievement Wall */}
     <section className="py-20">
@@ -145,12 +165,15 @@ const HomePage = () => (
     <Testimonials />
     <Contact />
   </main>
-);
+  );
+};
 
 // ── Router-aware app ──
 function AppRoutes() {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith('/admin');
+  // The intro only plays for the public site; opening straight into /admin skips it.
+  const [introDone, setIntroDone] = useState(() => window.location.pathname.startsWith('/admin'));
 
   // Always ensure dark mode for public pages
   React.useEffect(() => {
@@ -160,28 +183,35 @@ function AppRoutes() {
 
   if (isAdmin) {
     return (
-      <Routes>
-        <Route path="/admin" element={<AdminLogin />} />
-        <Route
-          path="/admin/dashboard/*"
-          element={
-            <ProtectedRoute>
-              <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
-      </Routes>
+      <Suspense fallback={<RouteLoader />}>
+        <Routes>
+          <Route path="/admin" element={<AdminLogin />} />
+          <Route
+            path="/admin/dashboard/*"
+            element={
+              <ProtectedRoute>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </Suspense>
     );
   }
 
   return (
-    <Shell>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/projects" element={<AllProjectsPage />} />
-        <Route path="/project/:id" element={<ProjectDetailPage />} />
-      </Routes>
-    </Shell>
+    <IntroContext.Provider value={introDone}>
+      {!introDone && <IntroScreen onDone={() => setIntroDone(true)} />}
+      <Shell>
+        <Suspense fallback={<RouteLoader />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/projects" element={<AllProjectsPage />} />
+            <Route path="/project/:id" element={<ProjectDetailPage />} />
+          </Routes>
+        </Suspense>
+      </Shell>
+    </IntroContext.Provider>
   );
 }
 

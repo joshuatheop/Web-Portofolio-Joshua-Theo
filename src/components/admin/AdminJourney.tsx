@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  getCareers,
-  getOrganizations,
-  saveCareers,
-  saveOrganizations,
-  compressImage,
+  fetchCareers,
+  fetchOrganizations,
+  saveExperiences,
+  uploadMedia,
 } from '../../utils/adminData';
 import { Experience } from '../../types';
 import { Plus, Pencil, Trash2, X, Upload, Check, Briefcase, Building, GripVertical, MoveUp, MoveDown } from 'lucide-react';
@@ -93,10 +92,10 @@ const ExperienceForm: React.FC<{
     if (!file) return;
     setUploading(true);
     try {
-      const b64 = await compressImage(file, 900, 0.82);
-      set('image', b64);
-    } catch {
-      alert('Gagal memproses gambar.');
+      const url = await uploadMedia(file, 'journey');
+      set('image', url);
+    } catch (err) {
+      alert(err instanceof Error ? `Gagal upload gambar: ${err.message}` : 'Gagal upload gambar.');
     } finally {
       setUploading(false);
     }
@@ -399,8 +398,9 @@ type JourneyTab = 'career' | 'organization';
 
 const AdminJourney: React.FC = () => {
   const [activeTab, setActiveTab] = useState<JourneyTab>('career');
-  const [careers, setCareers] = useState<Experience[]>(getCareers);
-  const [orgs, setOrgs] = useState<Experience[]>(getOrganizations);
+  const [careers, setCareers] = useState<Experience[]>([]);
+  const [orgs, setOrgs] = useState<Experience[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const [showForm, setShowForm] = useState(false);
   const [editIndex, setEditIndex] = useState<number | null>(null);
@@ -410,28 +410,42 @@ const AdminJourney: React.FC = () => {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
+  useEffect(() => {
+    Promise.all([fetchCareers(), fetchOrganizations()]).then(([c, o]) => {
+      setCareers(c);
+      setOrgs(o);
+      setLoading(false);
+    });
+  }, []);
+
   const items = activeTab === 'career' ? careers : orgs;
   const setItems = activeTab === 'career' ? setCareers : setOrgs;
-  const save = activeTab === 'career' ? saveCareers : saveOrganizations;
 
-  const commit = (next: Experience[]) => {
+  const commit = async (next: Experience[]) => {
+    const prev = items;
     setItems(next);
-    save(next);
+    try {
+      const synced = await saveExperiences(activeTab, next);
+      setItems(synced);
+    } catch (err) {
+      setItems(prev);
+      alert(err instanceof Error ? `Gagal menyimpan: ${err.message}` : 'Gagal menyimpan.');
+    }
   };
 
-  const handleSave = (e: Experience) => {
+  const handleSave = async (e: Experience) => {
     if (editIndex !== null) {
-      commit(items.map((item, i) => (i === editIndex ? e : item)));
+      await commit(items.map((item, i) => (i === editIndex ? e : item)));
     } else {
-      commit([...items, e]);
+      await commit([...items, e]);
     }
     setShowForm(false);
     setEditIndex(null);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (deleteIndex === null) return;
-    commit(items.filter((_, i) => i !== deleteIndex));
+    await commit(items.filter((_, i) => i !== deleteIndex));
     setDeleteIndex(null);
   };
 
@@ -479,7 +493,7 @@ const AdminJourney: React.FC = () => {
         <div>
           <h2 className="text-2xl font-bold text-white">Journey & Roadmap</h2>
           <p className="text-sm text-white/40 mt-1">
-            {items.length} entry di tab ini — <span className="text-purple-400 font-medium">geser / drag kartu untuk mengatur urutan timeline</span>
+            {loading ? 'Memuat data...' : `${items.length} entry di tab ini`} — <span className="text-purple-400 font-medium">geser / drag kartu untuk mengatur urutan timeline</span>
           </p>
         </div>
         <button

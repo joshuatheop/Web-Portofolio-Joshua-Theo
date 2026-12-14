@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { adminLogin } from '../../utils/adminData';
-import { Eye, EyeOff, Lock, User, Shield } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, Shield } from 'lucide-react';
 
 const AdminLogin: React.FC = () => {
   const navigate = useNavigate();
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState('');
@@ -15,14 +15,12 @@ const AdminLogin: React.FC = () => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    // Simulate a brief auth delay for UX
-    await new Promise((r) => setTimeout(r, 600));
-    const ok = adminLogin(username, password);
+    const res = await adminLogin(email.trim(), password);
     setLoading(false);
-    if (ok) {
+    if (res.ok) {
       navigate('/admin/dashboard', { replace: true });
     } else {
-      setError('Username atau password salah.');
+      setError(res.error || 'Email atau password salah.');
     }
   };
 
@@ -72,23 +70,23 @@ const AdminLogin: React.FC = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Username */}
+            {/* Email */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-2">
-                Username
+                Email
               </label>
               <div className="relative">
-                <User
+                <Mail
                   size={16}
                   className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30"
                 />
                 <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
                   autoFocus
-                  placeholder="masukkan username"
+                  placeholder="joshuatheo1604@gmail.com"
                   className="w-full pl-11 pr-4 py-4 rounded-2xl border border-white/10 bg-white/5 text-white placeholder:text-white/20 focus:outline-none focus:border-purple-500/60 focus:bg-white/8 transition-all text-sm"
                 />
               </div>

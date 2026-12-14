@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ChevronLeft, ChevronRight, Github, ExternalLink, Play, X, Newspaper } from 'lucide-react';
-import { getProjects } from '../utils/adminData';
+import { useProjects } from '../hooks/usePortfolioData';
 import { Project } from '../types';
 
 const isVideo = (src: string) => /\.(mp4|webm|mov|ogg)$/i.test(src);
@@ -10,7 +10,7 @@ const isVideo = (src: string) => /\.(mp4|webm|mov|ogg)$/i.test(src);
 const ProjectDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const projects = getProjects();
+  const projects = useProjects();
   const project = projects.find((p) => p.id === id);
   const otherProjects = projects.filter((p) => p.id !== id);
 

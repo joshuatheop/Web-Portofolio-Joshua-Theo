@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { getProjects, saveProjects, compressImage, generateId } from '../../utils/adminData';
+import React, { useEffect, useState } from 'react';
+import { fetchProjects, upsertProject, deleteProject, uploadMedia, generateId } from '../../utils/adminData';
 import { Project, ProjectMedia } from '../../types';
 import {
   Plus, Pencil, Trash2, X, Upload, Check,
@@ -83,10 +83,10 @@ const ImageUploadField: React.FC<{
     if (!file) return;
     setUploading(true);
     try {
-      const b64 = await compressImage(file, 900, 0.82);
-      onChange(b64);
-    } catch {
-      alert('Gagal memproses gambar.');
+      const url = await uploadMedia(file, 'projects');
+      onChange(url);
+    } catch (err) {
+      alert(err instanceof Error ? `Gagal upload media: ${err.message}` : 'Gagal upload media.');
     } finally {
       setUploading(false);
     }
@@ -549,38 +549,54 @@ const ProjectCard: React.FC<{
 
 // ── Main Component ────────────────────────────────────────
 const AdminProjects: React.FC = () => {
-  const [projects, setProjects] = useState<Project[]>(getProjects);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const commit = (next: Project[]) => { setProjects(next); saveProjects(next); };
+  useEffect(() => {
+    fetchProjects().then((data) => {
+      setProjects(data);
+      setLoading(false);
+    });
+  }, []);
 
-  const handleSave = (p: Project) => {
-    if (editId) {
-      commit(projects.map((proj) => (proj.id === editId ? p : proj)));
-    } else {
-      commit([...projects, p]);
+  const handleSave = async (p: Project) => {
+    try {
+      const existingIdx = projects.findIndex((proj) => proj.id === (editId ?? p.id));
+      const sortOrder = existingIdx >= 0 ? existingIdx : projects.length;
+      await upsertProject(p, sortOrder);
+      const updated = await fetchProjects();
+      setProjects(updated);
+      setShowForm(false);
+      setEditId(null);
+    } catch (err) {
+      alert(err instanceof Error ? `Gagal menyimpan project: ${err.message}` : 'Gagal menyimpan project.');
     }
-    setShowForm(false);
-    setEditId(null);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleteId) return;
-    commit(projects.filter((p) => p.id !== deleteId));
-    setDeleteId(null);
+    try {
+      await deleteProject(deleteId);
+      const updated = await fetchProjects();
+      setProjects(updated);
+      setDeleteId(null);
+    } catch (err) {
+      alert(err instanceof Error ? `Gagal menghapus project: ${err.message}` : 'Gagal menghapus project.');
+    }
   };
 
   const editProject = projects.find((p) => p.id === editId);
-  const deleteProject = projects.find((p) => p.id === deleteId);
+  const projectToDelete = projects.find((p) => p.id === deleteId);
 
   return (
     <div>
       <div className="flex items-center justify-between mb-8">
         <div>
           <h2 className="text-2xl font-bold text-white">Projects</h2>
-          <p className="text-sm text-white/40 mt-1">{projects.length} project terdaftar</p>
+          <p className="text-sm text-white/40 mt-1">{loading ? 'Memuat data...' : `${projects.length} project terdaftar`}</p>
         </div>
         <button
           onClick={() => { setEditId(null); setShowForm(true); }}
@@ -619,7 +635,7 @@ const AdminProjects: React.FC = () => {
       )}
       {deleteId && (
         <DeleteModal
-          title={deleteProject?.title ?? ''}
+          title={projectToDelete?.title ?? ''}
           onConfirm={handleDelete}
           onCancel={() => setDeleteId(null)}
         />

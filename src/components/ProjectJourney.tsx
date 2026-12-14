@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getProjects } from '../utils/adminData';
+import { useProjects } from '../hooks/usePortfolioData';
 import { ArrowRight, ArrowLeft, Github, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal } from './ScrollReveal';
@@ -10,7 +10,7 @@ const isVideo = (src: string) => /\.(mp4|webm|mov|ogg)$/i.test(src);
 
 const ProjectJourney = () => {
   const navigate = useNavigate();
-  const projects = getProjects();
+  const projects = useProjects();
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1); // 1 = next, -1 = prev
 

@@ -1,4 +1,5 @@
 export interface Achievement {
+  id?: string;
   title: string;
   issuer: string;
   image: string;
@@ -42,6 +43,7 @@ export interface Project {
 }
 
 export interface Experience {
+  id?: string;
   title: string;
   company: string;
   period: string;

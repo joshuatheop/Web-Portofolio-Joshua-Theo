@@ -1,20 +1,25 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Joshua Theo Pasqualito — Portfolio
 
-# Run and deploy your AI Studio app
-
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/0116371d-6238-4869-b9f1-54f37a93415b
+Personal portfolio website built with React, TypeScript, Tailwind CSS, Framer Motion, and Supabase (Database, Auth, and Storage).
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
-
-
 1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env` and fill in your Supabase credentials:
+   ```env
+   VITE_SUPABASE_URL="https://your-project-ref.supabase.co"
+   VITE_SUPABASE_PUBLISHABLE_KEY="sb_publishable_your_key"
+   ```
+3. Start the dev server:
+   ```bash
+   npm run dev
+   ```
+
+## Scripts
+
+- `npm run dev` — Start local development server on port 3000
+- `npm run build` — Build production bundle
+- `npm run lint` — Run TypeScript type check

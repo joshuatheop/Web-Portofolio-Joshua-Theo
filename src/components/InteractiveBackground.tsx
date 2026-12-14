@@ -47,27 +47,23 @@ const InteractiveBackground = ({ isDark }: InteractiveBackgroundProps) => {
       }
 
       update() {
-        let dx = mouse.x - this.x;
-        let dy = mouse.y - this.y;
-        let distance = Math.sqrt(dx * dx + dy * dy);
-        let forceDirectionX = dx / distance;
-        let forceDirectionY = dy / distance;
-        let maxDistance = 150;
-        let force = (maxDistance - distance) / maxDistance;
-        let directionX = forceDirectionX * force * this.density;
-        let directionY = forceDirectionY * force * this.density;
+        const dx = mouse.x - this.x;
+        const dy = mouse.y - this.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const maxDistance = 150;
 
-        if (distance < maxDistance) {
-          this.x -= directionX;
-          this.y -= directionY;
+        if (distance > 0 && distance < maxDistance) {
+          const forceDirectionX = dx / distance;
+          const forceDirectionY = dy / distance;
+          const force = (maxDistance - distance) / maxDistance;
+          this.x -= forceDirectionX * force * this.density;
+          this.y -= forceDirectionY * force * this.density;
         } else {
           if (this.x !== this.baseX) {
-            let dx = this.x - this.baseX;
-            this.x -= dx / 10;
+            this.x -= (this.x - this.baseX) / 10;
           }
           if (this.y !== this.baseY) {
-            let dy = this.y - this.baseY;
-            this.y -= dy / 10;
+            this.y -= (this.y - this.baseY) / 10;
           }
         }
       }
@@ -75,7 +71,8 @@ const InteractiveBackground = ({ isDark }: InteractiveBackgroundProps) => {
 
     const init = () => {
       particles = [];
-      const numberOfParticles = (canvas.width * canvas.height) / 15000;
+      const divisor = window.innerWidth < 768 ? 35000 : 18000;
+      const numberOfParticles = Math.min(100, Math.floor((canvas.width * canvas.height) / divisor));
       const color = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
       for (let i = 0; i < numberOfParticles; i++) {
         let x = Math.random() * canvas.width;
@@ -84,7 +81,11 @@ const InteractiveBackground = ({ isDark }: InteractiveBackgroundProps) => {
       }
     };
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let isRunning = false;
+
     const animate = () => {
+      if (!isRunning) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (let i = 0; i < particles.length; i++) {
         particles[i].draw();
@@ -93,10 +94,35 @@ const InteractiveBackground = ({ isDark }: InteractiveBackgroundProps) => {
       animationFrameId = requestAnimationFrame(animate);
     };
 
+    const startAnimation = () => {
+      if (prefersReducedMotion || isRunning) return;
+      isRunning = true;
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    const stopAnimation = () => {
+      isRunning = false;
+      cancelAnimationFrame(animationFrameId);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopAnimation();
+      } else {
+        startAnimation();
+      }
+    };
+
     const handleResize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       init();
+      if (prefersReducedMotion) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < particles.length; i++) {
+          particles[i].draw();
+        }
+      }
     };
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -105,14 +131,18 @@ const InteractiveBackground = ({ isDark }: InteractiveBackgroundProps) => {
     };
 
     window.addEventListener('resize', handleResize);
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     handleResize();
-    animate();
+    if (!document.hidden) {
+      startAnimation();
+    }
 
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
-      cancelAnimationFrame(animationFrameId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      stopAnimation();
     };
   }, [isDark]);
 

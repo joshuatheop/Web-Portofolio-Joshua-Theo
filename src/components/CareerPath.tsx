@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getCareers, getOrganizations } from '../utils/adminData';
+import { useCareers, useOrganizations } from '../hooks/usePortfolioData';
 import { Calendar, Briefcase, Award, Building } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import LazyImage from './LazyImage';
@@ -10,8 +10,8 @@ type Tab = 'career' | 'organization';
 const CareerPath = () => {
   const [activeTab, setActiveTab] = useState<Tab>('career');
 
-  const careers = getCareers();
-  const orgs = getOrganizations();
+  const careers = useCareers();
+  const orgs = useOrganizations();
 
   const tabs = [
     { id: 'career', label: 'Career', icon: Briefcase, data: careers },

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useIntroDone } from '../context/IntroContext';
 
 interface NavbarProps {
   isOpen?: boolean;
@@ -10,11 +11,12 @@ interface NavbarProps {
 const Navbar = ({ isOpen, setIsOpen }: NavbarProps) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const introDone = useIntroDone();
 
   const navItems = [
     { name: 'About', href: '#identity' },
     { name: 'Projects', href: '/projects' },
-    { name: 'Career', href: '#career' },
+    // { name: 'Career', href: '#career' },
     { name: 'Contact', href: '#contact' },
   ];
 
@@ -59,22 +61,25 @@ const Navbar = ({ isOpen, setIsOpen }: NavbarProps) => {
     <>
       {/* Desktop Navbar */}
       <motion.nav
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
+        initial={{ y: -14, opacity: 0 }}
+        animate={introDone ? { y: 0, opacity: 1 } : { y: -14, opacity: 0 }}
+        transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         className="hidden md:block"
       >
-        <div className="glass px-8 py-3 rounded-full flex items-center gap-8">
+        <ul className="flex items-center gap-10 lg:gap-14">
           {navItems.map((item) => (
-            <a
-              key={item.name}
-              href={item.href.startsWith('#') ? '/' + item.href : item.href}
-              onClick={(e) => handleNavClick(e, item.href)}
-              className="text-sm font-bold opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
-            >
-              {item.name}
-            </a>
+            <li key={item.name}>
+              <a
+                href={item.href.startsWith('#') ? '/' + item.href : item.href}
+                onClick={(e) => handleNavClick(e, item.href)}
+                className="group relative inline-block py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-white/80 hover:text-white transition-colors cursor-pointer"
+              >
+                {item.name}
+                <span className="absolute left-0 -bottom-0.5 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-300 ease-out group-hover:scale-x-100" />
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       </motion.nav>
 
       {/* Mobile Menu Overlay */}
@@ -86,13 +91,13 @@ const Navbar = ({ isOpen, setIsOpen }: NavbarProps) => {
             exit={{ opacity: 0, x: -100 }}
             className="fixed inset-0 z-40 md:hidden bg-white/95 dark:bg-black/95 backdrop-blur-2xl flex flex-col items-start justify-center p-12 gap-10"
           >
-            <div className="text-xs font-black uppercase tracking-[0.3em] opacity-30 mb-4">Navigation</div>
+            <div className="text-[11px] font-medium uppercase tracking-[0.2em] opacity-40 mb-4">Navigation</div>
             {navItems.map((item, i) => (
               <motion.div key={item.name} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.1 }}>
                 <a
                   href={item.href.startsWith('#') ? '/' + item.href : item.href}
                   onClick={(e) => handleNavClick(e, item.href)}
-                  className="text-5xl font-extrabold hover:text-nebula-purple transition-all hover:translate-x-4 flex items-center gap-4 group cursor-pointer"
+                  className="font-display text-6xl uppercase tracking-wide hover:text-nebula-purple transition-all hover:translate-x-4 flex items-center gap-4 group cursor-pointer"
                 >
                   <span className="text-nebula-purple opacity-0 group-hover:opacity-100 transition-opacity">/</span>
                   {item.name}

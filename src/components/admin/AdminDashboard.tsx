@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Routes, Route, useLocation } from 'react-router-dom';
-import { adminLogout } from '../../utils/adminData';
+import { adminLogout, getAdminUserEmail } from '../../utils/adminData';
 import AdminProjects from './AdminProjects';
 import AdminJourney from './AdminJourney';
 import AdminAchievements from './AdminAchievements';
@@ -27,13 +27,21 @@ const Sidebar: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClo
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [email, setEmail] = useState<string>('Admin');
+
+  useEffect(() => {
+    getAdminUserEmail().then((e) => {
+      if (e) setEmail(e);
+    });
+  }, []);
+
   const handleNav = (path: string) => {
     navigate(`/admin/dashboard/${path}`);
     onClose();
   };
 
-  const handleLogout = () => {
-    adminLogout();
+  const handleLogout = async () => {
+    await adminLogout();
     navigate('/admin', { replace: true });
   };
 
@@ -63,7 +71,7 @@ const Sidebar: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClo
             </div>
             <div>
               <p className="text-sm font-bold text-white">Admin Panel</p>
-              <p className="text-xs text-white/30">pasqualito</p>
+              <p className="text-xs text-white/30 truncate max-w-[150px]">{email}</p>
             </div>
           </div>
         </div>
